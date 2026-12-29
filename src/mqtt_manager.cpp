@@ -5,7 +5,7 @@
 
 static MqttManager mqttManager;
 
-// The frames' "pw" (bit0 LD2454 observing, bit1 LD2410 observing) and "sm" (state code). The radars of this node are
+// The frames' "pw" (bit0 LD2454 observing, bit1 LD24xx observing) and "sm" (state code). The radars of this node are
 // always powered, so both are fixed: both observing, state 'on'.
 static const uint8_t FRAMES_PW = 3;
 static const char FRAMES_SM = 'A';
@@ -19,7 +19,10 @@ static void mqttTask(void *pvParameters) {
         waitWhileOtaPaused();
         mqttManager.update();
         mqttManager.serviceFrameStream();   // every loop, connected or not: offline it drops, never queues
-        if (mqttManager.isConnected()) mqttManager.publishPresence(millis());
+        if (mqttManager.isConnected()) {
+            mqttManager.publishPresence(millis());
+            mqttManager.publishDistance(millis());
+        }
         vTaskDelay(pdMS_TO_TICKS(40));
     }
 }
@@ -67,8 +70,9 @@ void MqttManager::update() {
             // Not 0: a broker that drops the session right away (e.g. a duplicate
             // client ID) still gets a gap between reconnects.
             _reconnectDelayMs = MQTT_RECONNECT_MIN_MS;
-            _ld2410Published = -1;   // resend at once: the retained value may predate the outage
+            _ld24xxPublished = -1;   // resend at once: the retained value may predate the outage
             _client.publish(MQTT_STATUS_TOPIC, "online", true);
+            publishDiscovery();
         } else {
             _reconnectDelayMs = constrain(_reconnectDelayMs * 2, MQTT_RECONNECT_MIN_MS, MQTT_RECONNECT_MAX_MS);
             Serial.printf("MQTT failed, rc=%d, retrying in %lu s\n",
@@ -82,14 +86,45 @@ bool MqttManager::isConnected() {
     return WiFi.status() == WL_CONNECTED && _client.connected();
 }
 
-// LD2410: the raw OUT level, retained, on change plus a heartbeat.
+// Second radar: the raw OUT level, retained, on change plus a heartbeat.
 void MqttManager::publishPresence(uint32_t nowMs) {
-    int8_t present = ld2410Sensor.isPresent() ? 1 : 0;
-    if (present != _ld2410Published || nowMs - _ld2410PublishedMs >= LD2410_HEARTBEAT_MS) {
-        if (_client.publish(MQTT_LD2410_TOPIC, present ? "1" : "0", true)) {
-            _ld2410Published = present;
-            _ld2410PublishedMs = nowMs;
+    int8_t present = ld24xxSensor.isPresent() ? 1 : 0;
+    if (present != _ld24xxPublished || nowMs - _ld24xxPublishedMs >= LD24XX_HEARTBEAT_MS) {
+        if (_client.publish(MQTT_LD24XX_TOPIC, present ? "1" : "0", true)) {
+            _ld24xxPublished = present;
+            _ld24xxPublishedMs = nowMs;
         }
+    }
+}
+
+void MqttManager::publishDistance(uint32_t nowMs) {
+    if (nowMs - _ld24xxDataMs < LD24XX_DATA_INTERVAL_MS) return;
+    Ld24xxReading r;
+    if (!ld24xxSensor.reading(&r)) return;
+    _ld24xxDataMs = nowMs;
+    char payload[160];
+    const size_t len = formatLd24xxReading(payload, sizeof(payload), r);
+    if (len > 0) _client.publish(MQTT_LD24XX_DATA_TOPIC, (const uint8_t*)payload, len, false);
+}
+
+// Home Assistant makes the five sensors of the second radar by itself from these retained configs.
+void MqttManager::publishDiscovery() {
+    static const struct { const char* key; const char* name; const char* unit; const char* extra; } SENSORS[] = {
+        {"moving_cm",     "Moving distance",    "cm", ",\"dev_cla\":\"distance\""},
+        {"moving_energy", "Moving energy",      "%",  ""},
+        {"still_cm",      "Still distance",     "cm", ",\"dev_cla\":\"distance\""},
+        {"still_energy",  "Still energy",       "%",  ""},
+        {"distance_cm",   "Detection distance", "cm", ",\"dev_cla\":\"distance\""},
+    };
+    for (const auto& s : SENSORS) {
+        char topic[80], payload[420];
+        snprintf(topic, sizeof(topic), "homeassistant/sensor/radar_node/%s/config", s.key);
+        snprintf(payload, sizeof(payload),
+                 "{\"name\":\"%s\",\"uniq_id\":\"radar_node_%s\",\"stat_t\":\"%s\",\"val_tpl\":\"{{value_json.%s}}\","
+                 "\"unit_of_meas\":\"%s\",\"stat_cla\":\"measurement\"%s,\"avty_t\":\"%s\",\"exp_aft\":10,"
+                 "\"dev\":{\"ids\":[\"radar_node\"],\"name\":\"Radar Node\"}}",
+                 s.name, s.key, MQTT_LD24XX_DATA_TOPIC, s.key, s.unit, s.extra, MQTT_STATUS_TOPIC);
+        _client.publish(topic, payload, true);
     }
 }
 
@@ -164,7 +199,7 @@ void MqttManager::sendFrameBatch(const Ld2454Batch& batch, bool& publishFailed) 
     }
     uint64_t tMs = (uint64_t)(esp_timer_get_time() / 1000);
     size_t len = formatLd2454Frames(payload, sizeof(payload), batch, tMs, _bootId,
-                                    ld2454Sensor.isMultiTargetEnabled(), ld2410Sensor.isPresent(),
+                                    ld2454Sensor.isMultiTargetEnabled(), ld24xxSensor.isPresent(),
                                     FRAMES_PW, FRAMES_SM);
     if (len == 0) {
         _framesDroppedPublish += batch.n;

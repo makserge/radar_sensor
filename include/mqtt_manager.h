@@ -6,7 +6,7 @@
 #include <PubSubClient.h>
 
 #include "constants.h"
-#include "ld2410_sensor.h"
+#include "ld24xx_sensor.h"
 #include "ld2454_sensor.h"
 #include "ld2454_frames.h"
 #include "ld2454_sighting.h"
@@ -26,11 +26,13 @@ class MqttManager {
 public:
     void begin();
     void update();
-    void publishPresence(uint32_t nowMs);   // the LD2410 topic
+    void publishPresence(uint32_t nowMs);   // the second radar's topic
+    void publishDistance(uint32_t nowMs);   // its distance and energy
     void serviceFrameStream();
     bool isConnected();
 
 private:
+    void publishDiscovery();
     void sendFrameBatch(const Ld2454Batch& batch, bool& publishFailed);
     void checkSighting(const Ld2454Frame& frame, bool& publishFailed);
 
@@ -47,8 +49,9 @@ private:
     uint32_t _framesLogMs = 0;
     uint32_t _framesLoggedTotal = 0;
 
-    int8_t _ld2410Published = -1;     // last LD2410 value sent since the connect; -1 = none yet
-    uint32_t _ld2410PublishedMs = 0;
+    int8_t _ld24xxPublished = -1;     // last presence value sent since the connect; -1 = none yet
+    uint32_t _ld24xxPublishedMs = 0;
+    uint32_t _ld24xxDataMs = 0;
 };
 
 void initMqttTask();

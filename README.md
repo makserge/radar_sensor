@@ -1,6 +1,6 @@
 # Radar Node
 
-An ESP32-C3 Super Mini with two mmWave radars, an HLK-LD2454 (where the people are: up to 3 targets with coordinates and speed) and an HLK-LD2410C (is somebody there). It publishes what they see over MQTT for the Home Assistant app **Presence Map**, which turns it into zones such as a desk or a bed.
+An ESP32-C3 Super Mini with two mmWave radars, an HLK-LD2454 (where the people are: up to 3 targets with coordinates and speed) and a presence radar, an HLK-LD2410B or an HLK-LD2412 (is somebody there, how far away, and how strong the reflection is). It publishes what they see over MQTT for the Home Assistant app **Presence Map**, which turns it into zones such as a desk or a bed.
 
 The radars used to sit on the [LED Matrix Node](https://github.com/makserge/LedMatrixSensorNode). The frames stream is the same, under its own topic prefix.
 
@@ -10,26 +10,44 @@ Schematic: [`schematics/radar_sensor.kicad_sch`](schematics/radar_sensor.kicad_s
 
 | Super Mini | Goes to | Note |
 |---|---|---|
-| `5V` | LD2454 `5V`, LD2410C `VCC`, C1 `+` | From USB. The LD2454 needs more than 200 mA |
-| `G` | LD2454 `G`, LD2410C `GND`, C1 `-` | |
-| `20` (`RX`) | LD2454 `T` | 256000 baud |
-| `21` (`TX`) | LD2454 `R` | |
-| `3` | LD2410C `OUT` | High while somebody is there |
+| `5V` | LD2454 `5V`, LD2410B `VCC`, C1 `+` | From USB. The LD2454 needs more than 200 mA |
+| `G` | LD2454 `G`, LD2410B `GND`, C1 `-` | |
+| `6` | LD2454 `T` | 256000 baud |
+| `7` | LD2454 `R` | |
+| `3` | LD2410B `OUT` | High while somebody is there |
+| `4` | LD2410B `TX` | Distance and energy, 256000 baud |
 
-C1 is 100 µF / 10 V next to the radars. The LD2454 connector J1 has the order of the radar's own connector (`5V`, `G`, `T`, `R`), so a 1:1 cable fits. J2 is the LD2410C header as printed on the board (`TX`, `RX`, `OUT`, `GND`, `VCC`); only `OUT`, `GND` and `VCC` are connected. GPIO2, 8 and 9 are strapping pins of the ESP32-C3 and stay free.
+C1 is 100 µF / 10 V next to the radars. The LD2454 connector J1 has the order of the radar's own connector (`5V`, `G`, `T`, `R`), so a 1:1 cable fits. J2 is the LD2410B header as printed on the board (`OUT`, `TX`, `RX`, `GND`, `VCC`, 1.27 mm pitch); `RX` stays open: the node only listens. GPIO2, 8 and 9 are strapping pins of the ESP32-C3 and stay free.
 
 The radars are powered all the time: the power switch and night schedule of the matrix board revision 2 were not taken over.
 
-The LD2410C has Bluetooth on by default, with the factory password `HiLink`: anyone within a few metres can change its settings with the HLKRadarTools app. Change the password in that app, or switch Bluetooth off there.
+The LD2410B has Bluetooth on by default, with the factory password `HiLink`: anyone within a few metres can change its settings with the HLKRadarTools app. Change the password in that app, or switch Bluetooth off there.
+
+## Two builds: LD2410 or LD2412
+
+The second radar is chosen at build time. Flash the build that matches the module:
+
+| | `ld2410` | `ld2412` |
+|---|---|---|
+| Module | HLK-LD2410B (or C), 35 x 7 mm | HLK-LD2412, 28 x 11 mm |
+| UART | 256000 baud | 115200 baud |
+| Header | 5 pins, 1.27 mm: `OUT TX RX GND VCC` | two short ends, 2.54 mm: `OUT GND 5V` and `TX RX GND 3V3` |
+| MQTT topics | `radar_node/radar/ld2410`, `.../data` | `radar_node/radar/ld2412`, `.../data` |
+
+The GPIOs are the same for both. An LD2412 takes `5V`, `GND`, `OUT` to `3` and `TX` to `4`; leave its `3V3` pin open (it is powered by 5 V **or** 3.3 V, not both). The schematic and the enclosure drawings show the LD2410B. An LD2412 does not fit the 50 x 25 mm case above the LD2454.
+
+The web update does not tell the two builds apart: take care to upload the right one. The serial log names the radar at start.
 
 ## Enclosure
 
-Layouts to scale with the wiring, for a case of 60 x 35 mm and one of 50 x 25 mm:
+Layouts to scale with the wiring, for a case of 60 x 35 mm and one of 50 x 25 mm. Both hold both radars, the LD2454 (35 x 16 mm) above the narrow LD2410B (35 x 7 mm):
 
-- [`enclosure/case_60x35.svg`](enclosure/case_60x35.svg): LD2454 above the LD2410C, the Super Mini beside them. About 16 mm deep.
-- [`enclosure/case_50x25.svg`](enclosure/case_50x25.svg): **LD2454 only**, the Super Mini behind it. About 19 mm deep. The two radars do not fit side by side or one above the other in this size.
+- [`enclosure/case_60x35.svg`](enclosure/case_60x35.svg): the Super Mini beside the radars, the two radars 9 mm apart. About 16 mm deep. USB stays reachable.
+- [`enclosure/case_50x25.svg`](enclosure/case_50x25.svg): the Super Mini behind the radars, lying sideways so its antenna end is clear of them. About 18 mm deep, walls 1 mm, **no play in height**. USB is shut inside: flash before closing the case, then over Wi-Fi.
 
-Both radars look straight ahead through a plastic cover about 1 mm thick, with about 6 mm of air behind it. Check the board sizes and the position of the LD2454 connector on your own modules before printing a case.
+The Super Mini's Wi-Fi antenna is weak: keep radar boards, wires and metal away from that end. The LD2454 is wired to GPIO6 and GPIO7 for this reason, not to the pads next to the antenna. None of this is measured yet: before printing a case, compare the Wi-Fi signal (RSSI) of the bare board and of the assembled stack in the place of installation, and check that the radars do not disturb each other.
+
+Both radars look straight ahead through a plastic cover about 1 mm thick, with about 6 mm of air behind it. Check the board sizes and the position of the connectors on your own modules.
 
 ## Build and flash
 
@@ -37,7 +55,7 @@ Needs [PlatformIO](https://platformio.org/).
 
 ```bash
 cp include/secrets.example.h include/secrets.h   # then fill in the MQTT broker, user and password
-pio run -t upload                                # first time over USB
+pio run -e ld2410 -t upload                      # or -e ld2412; first time over USB
 pio device monitor
 ```
 
@@ -45,7 +63,7 @@ If the Super Mini does not show up as a serial port, hold `BOOT`, press `RESET`,
 
 On the first start the node opens the Wi-Fi network **Radar Node**: connect to it and choose your network (the portal stays open for 3 minutes, then the backup network from `secrets.h` is tried, if set). The serial log shows the IP address.
 
-Later updates go over Wi-Fi: open `http://<node-ip>/`, choose `.pio/build/esp32c3_supermini/firmware.bin` and press **Flash**. A file that is not a radar node image is refused, and an update that does not come up is rolled back.
+Later updates go over Wi-Fi: open `http://<node-ip>/`, choose `.pio/build/ld2410/firmware.bin` (or `.pio/build/ld2412/firmware.bin`) and press **Flash**. A file that is not a radar node image is refused, and an update that does not come up is rolled back.
 
 ## Set up Presence Map
 
@@ -61,8 +79,15 @@ Later updates go over Wi-Fi: open `http://<node-ip>/`, choose `.pio/build/esp32c
 | `radar_node/radar/ld2454/frames` | JSON, below | every 500 ms with targets, else every 5 s |
 | `radar_node/radar/ld2454/sighting` | JSON, below | the first sighting after an empty room, at least 5 s apart |
 | `radar_node/radar/ld2410` | `1` / `0` | Retained; on change, else every 60 s |
+| `radar_node/radar/ld2410/data` | JSON, below | every second; not retained |
 
-The node sends no Home Assistant discovery configs and takes no commands.
+`radar_node/radar/ld2410/data` (`ld2412` in that build) comes once a second while the radar is sending:
+
+```json
+{"state":3,"moving_cm":120,"moving_energy":64,"still_cm":150,"still_energy":80,"distance_cm":150}
+```
+
+`state` is 0 nobody, 1 moving, 2 still, 3 both; distances are in cm, energies 0 to 100. Home Assistant creates the five sensors of the device **Radar Node** by itself (MQTT discovery). Presence Map does not use these values. The node takes no commands.
 
 Check that it works:
 
@@ -76,7 +101,7 @@ mosquitto_sub -h <broker> -u <user> -P <password> -v -t 'radar_node/#'
 {"v":1,"b":"9f3c21aa","t":81234567,"s":1234560,"n":5,"a0":480,"a1":40,"mt":1,"p2":1,"pw":3,"sm":"A","f":[[0,480,0,-15,1193,55]]}
 ```
 
-Every parsed LD2454 frame, in batches; not retained, dropped (not queued) while MQTT is down. The batch holds the frames `s` … `s+n-1` of boot `b` (random per boot), so a gap in the numbers means lost frames. `t` is the uptime in ms; `a0` / `a1` the age in ms of the first / last frame; `f` lists the frames with targets as `[k, age, slot, x, y, speed, …]` (k = number − `s`; mm, cm/s); `mt` is multi-target mode, `p2` the LD2410. `pw` is always 3 and `sm` always `A` (both radars powered and watching).
+Every parsed LD2454 frame, in batches; not retained, dropped (not queued) while MQTT is down. The batch holds the frames `s` … `s+n-1` of boot `b` (random per boot), so a gap in the numbers means lost frames. `t` is the uptime in ms; `a0` / `a1` the age in ms of the first / last frame; `f` lists the frames with targets as `[k, age, slot, x, y, speed, …]` (k = number − `s`; mm, cm/s); `mt` is multi-target mode, `p2` the second radar. `pw` is always 3 and `sm` always `A` (both radars powered and watching).
 
 ### Quick message for the first sighting
 

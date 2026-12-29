@@ -145,7 +145,7 @@ struct JsonOut {
 }  // namespace
 
 size_t formatLd2454Frames(char* out, size_t cap, const Ld2454Batch& batch, uint64_t tMs,
-                          const char* bootId, bool multiTarget, bool ld2410Present,
+                          const char* bootId, bool multiTarget, bool ld24xxPresent,
                           uint8_t observingMask, char stateCode) {
     if (cap == 0) return 0;
     const uint32_t t32 = (uint32_t)tMs;   // = millis() now; every age is t32 - frame.ms
@@ -156,7 +156,7 @@ size_t formatLd2454Frames(char* out, size_t cap, const Ld2454Batch& batch, uint6
         o.add(",\"a0\":%lu,\"a1\":%lu", (unsigned long)(t32 - batch.firstMs),
               (unsigned long)(t32 - batch.lastMs));
     }
-    o.add(",\"mt\":%u,\"p2\":%u,\"pw\":%u,\"sm\":\"%c\"", multiTarget ? 1u : 0u, ld2410Present ? 1u : 0u,
+    o.add(",\"mt\":%u,\"p2\":%u,\"pw\":%u,\"sm\":\"%c\"", multiTarget ? 1u : 0u, ld24xxPresent ? 1u : 0u,
           (unsigned)observingMask, stateCode);
     if (batch.listed > 0) {
         o.add(",\"f\":[");

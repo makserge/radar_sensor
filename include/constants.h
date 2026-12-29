@@ -3,6 +3,7 @@
 
 #include <Arduino.h>
 #include "pins.h"
+#include "radar_model.h"
 #include "secrets.h"
 
 static const uint16_t MQTT_PORT = 1883;
@@ -13,11 +14,14 @@ static const uint16_t MQTT_SOCKET_TIMEOUT_S = 5;           // CONNACK / packet r
 
 // The node has its own prefix: Presence Map takes it in its option node_prefix.
 static const char* const MQTT_STATUS_TOPIC         = "radar_node/sensors/status";
-static const char* const MQTT_LD2410_TOPIC         = "radar_node/radar/ld2410";
+static const char* const MQTT_LD24XX_TOPIC         = "radar_node/radar/" LD24XX_SLUG;
+static const char* const MQTT_LD24XX_DATA_TOPIC    = "radar_node/radar/" LD24XX_SLUG "/data";
 static const char* const MQTT_LD2454_FRAMES_TOPIC  = "radar_node/radar/ld2454/frames";
 static const char* const MQTT_LD2454_SIGHTING_TOPIC = "radar_node/radar/ld2454/sighting";   // rules: ld2454_sighting.h
 
-static const unsigned long LD2410_SENSOR_INTERVAL = 500;
+static const unsigned long LD24XX_SENSOR_INTERVAL = 50;
+static const unsigned long LD24XX_DATA_TIMEOUT_MS = 2000;  // no valid UART frame for this long: nothing is published
+static const unsigned long LD24XX_DATA_INTERVAL_MS = 1000; // distance and energy go out this often
 static const unsigned long LD2454_SENSOR_INTERVAL = 50;
 static const unsigned long LD2454_DATA_TIMEOUT_MS = 10000;
 static const unsigned long LD2454_CONFIG_RETRY_MIN_MS = 2000; // first retry after a failed attempt, doubles each time
@@ -33,7 +37,7 @@ static const uint16_t LD2454_RING_FRAMES = 64;            // 6.4 s at 10 frames/
 static const uint32_t LD2454_STREAM_BATCH_MS = 500;       // while targets exist: one batch per 500 ms
 static const uint32_t LD2454_STREAM_IDLE_MS = 5000;       // no targets: a heartbeat batch this often
 static const uint8_t LD2454_STREAM_MAX_FRAMES = 20;       // frames with targets listed in one batch, at most
-static const uint32_t LD2410_HEARTBEAT_MS = 60000;        // legacy LD2410 topic: on change, else this often
+static const uint32_t LD24XX_HEARTBEAT_MS = 60000;        // presence topic: on change, else this often
 
 static const char* const WIFI_PORTAL_NAME = "Radar Node";
 static const uint16_t WIFI_CONFIG_TIMEOUT = 180;

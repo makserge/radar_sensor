@@ -80,7 +80,7 @@ private:
 // would not fit (it always fits LD2454_FRAMES_JSON_MAX: see the static_assert in the .cpp).
 // tMs: uptime in ms from esp_timer_get_time(); its low 32 bits equal millis().
 size_t formatLd2454Frames(char* out, size_t cap, const Ld2454Batch& batch, uint64_t tMs,
-                          const char* bootId, bool multiTarget, bool ld2410Present,
+                          const char* bootId, bool multiTarget, bool ld24xxPresent,
                           uint8_t observingMask, char stateCode);
 
 static const size_t LD2454_FRAMES_JSON_MAX = 2048;   // static payload buffer in MqttTask, incl. the NUL
