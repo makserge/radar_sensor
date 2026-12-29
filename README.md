@@ -10,7 +10,7 @@ Schematic: [`schematics/radar_sensor.kicad_sch`](schematics/radar_sensor.kicad_s
 
 | Super Mini | Goes to | Note |
 |---|---|---|
-| `5V` | LD2454 `5V`, LD2410B `VCC`, C1 `+` | From USB. The LD2454 needs more than 200 mA |
+| `5V` | LD2454 `5V`, LD2410B `VCC`, C1 `+` | Also the point where the supply comes in (see below) |
 | `G` | LD2454 `G`, LD2410B `GND`, C1 `-` | |
 | `6` | LD2454 `T` | 256000 baud |
 | `7` | LD2454 `R` | |
@@ -18,6 +18,8 @@ Schematic: [`schematics/radar_sensor.kicad_sch`](schematics/radar_sensor.kicad_s
 | `4` | LD2410B `TX` | Distance and energy, 256000 baud |
 
 C1 is 100 µF / 10 V next to the radars. The LD2454 connector J1 has the order of the radar's own connector (`5V`, `G`, `T`, `R`), so a 1:1 cable fits. J2 is the LD2410B header as printed on the board (`OUT`, `TX`, `RX`, `GND`, `VCC`, 1.27 mm pitch); `RX` stays open: the node only listens. GPIO2, 8 and 9 are strapping pins of the ESP32-C3 and stay free.
+
+**Power:** there is no power connector, to save space. Solder a 5 V cable (at least 1 A) straight to the `5V` and `G` pads of the Super Mini; `TP1` and `TP2` in the schematic are these two solder points. USB is for flashing only: do not plug it in while the external 5 V is on, on many of these boards `5V` is wired directly to the USB supply.
 
 The radars are powered all the time: the power switch and night schedule of the matrix board revision 2 were not taken over.
 
@@ -42,7 +44,7 @@ The web update does not tell the two builds apart: take care to upload the right
 
 Layouts to scale with the wiring, for a case of 60 x 35 mm and one of 50 x 25 mm. Both hold both radars, the LD2454 (35 x 16 mm) above the narrow LD2410B (35 x 7 mm):
 
-- [`enclosure/case_60x35.svg`](enclosure/case_60x35.svg): the Super Mini beside the radars, the two radars 9 mm apart. About 16 mm deep. USB stays reachable.
+- [`enclosure/case_60x35.svg`](enclosure/case_60x35.svg): the Super Mini beside the radars, the two radars 9 mm apart. About 16 mm deep. USB stays reachable for flashing.
 - [`enclosure/case_50x25.svg`](enclosure/case_50x25.svg): the Super Mini behind the radars, lying sideways so its antenna end is clear of them. About 18 mm deep, walls 1 mm, **no play in height**. USB is shut inside: flash before closing the case, then over Wi-Fi.
 
 The Super Mini's Wi-Fi antenna is weak: keep radar boards, wires and metal away from that end. The LD2454 is wired to GPIO6 and GPIO7 for this reason, not to the pads next to the antenna. None of this is measured yet: before printing a case, compare the Wi-Fi signal (RSSI) of the bare board and of the assembled stack in the place of installation, and check that the radars do not disturb each other.
