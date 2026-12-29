@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="813" viewBox="0 0 760 813" font-family="Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#fff"/>
+<text x="50.0" y="30.0" font-size="20" text-anchor="start" fill="#111" font-weight="bold">Radar node, case 60 x 35 mm: all boards side by side</text>
+<text x="50.0" y="50.0" font-size="12" text-anchor="start" fill="#555">Front view (through the front cover), drawn to scale. Wires run behind the boards.</text>
+<rect x="50.0" y="70.0" width="600.0" height="350.0" rx="8" fill="#f4f4f4" fill-opacity="1" stroke="#333" stroke-width="1.5"/>
+<rect x="65.0" y="85.0" width="570.0" height="320.0" rx="3" fill="#ffffff" fill-opacity="1" stroke="#999" stroke-width="1.5"/>
+<rect x="70.0" y="87.5" width="340.0" height="150.0" rx="3" fill="#cfe0ff" fill-opacity="1" stroke="#333" stroke-width="1.5"/>
+<text x="240.0" y="142.5" font-size="14" text-anchor="middle" fill="#111">HLK-LD2454  34 x 15</text>
+<text x="240.0" y="167.5" font-size="10" text-anchor="middle" fill="#111">antennas to the front</text>
+<rect x="70.0" y="242.5" width="220.0" height="160.0" rx="3" fill="#d9f2d9" fill-opacity="1" stroke="#333" stroke-width="1.5"/>
+<text x="180.0" y="325.5" font-size="12" text-anchor="middle" fill="#111">HLK-LD2410C</text>
+<text x="180.0" y="348.5" font-size="10" text-anchor="middle" fill="#111">22 x 16</text>
+<rect x="450.0" y="180.0" width="180.0" height="225.0" rx="3" fill="#e8dcf7" fill-opacity="1" stroke="#333" stroke-width="1.5"/>
+<text x="540.0" y="196.0" font-size="10" text-anchor="middle" fill="#111">Wi-Fi antenna</text>
+<text x="540.0" y="290.0" font-size="13" text-anchor="middle" fill="#111">ESP32-C3</text>
+<text x="540.0" y="312.0" font-size="11" text-anchor="middle" fill="#111">Super Mini</text>
+<rect x="495.0" y="383.0" width="90.0" height="37.0" rx="3" fill="#bbbbbb" fill-opacity="1" stroke="#333" stroke-width="1.5"/>
+<text x="540.0" y="405.5" font-size="11" text-anchor="middle" fill="#111">USB-C</text>
+<rect x="305.0" y="290.0" width="110.0" height="55.0" rx="3" fill="#ffe2c2" fill-opacity="1" stroke="#333" stroke-width="1.5"/>
+<text x="360.0" y="326.0" font-size="11" text-anchor="middle" fill="#111">C1 100u</text>
+<polyline points="180.0,257.5 180.0,279.8 464.0,279.8" fill="none" stroke="#2ca02c" stroke-width="3" stroke-linejoin="round" opacity="0.9"/>
+<polyline points="205.4,257.5 205.4,356.0 464.0,356.0" fill="none" stroke="#222222" stroke-width="3" stroke-linejoin="round" opacity="0.9"/>
+<polyline points="230.8,257.5 230.8,381.4 464.0,381.4" fill="none" stroke="#d62728" stroke-width="3" stroke-linejoin="round" opacity="0.9"/>
+<polyline points="212.5,222.5 212.5,245.0 265.0,245.0 265.0,381.4" fill="none" stroke="#d62728" stroke-width="3" stroke-linejoin="round" opacity="0.9"/>
+<polyline points="227.5,222.5 227.5,237.0 283.0,237.0 283.0,356.0" fill="none" stroke="#222222" stroke-width="3" stroke-linejoin="round" opacity="0.9"/>
+<polyline points="242.5,222.5 242.5,232.0 425.0,232.0 425.0,257.0 585.0,257.0 585.0,229.0 616.0,229.0" fill="none" stroke="#d89b00" stroke-width="3" stroke-linejoin="round" opacity="0.9"/>
+<polyline points="257.5,222.5 257.5,224.0 435.0,224.0 435.0,268.0 598.0,268.0 598.0,203.6 616.0,203.6" fill="none" stroke="#1f5fd6" stroke-width="3" stroke-linejoin="round" opacity="0.9"/>
+<polyline points="335.0,345.0 335.0,381.4" fill="none" stroke="#d62728" stroke-width="3" stroke-linejoin="round" opacity="0.9"/>
+<polyline points="375.0,345.0 375.0,356.0" fill="none" stroke="#222222" stroke-width="3" stroke-linejoin="round" opacity="0.9"/>
+<circle cx="265.0" cy="381.4" r="4.5" fill="#d62728"/>
+<circle cx="283.0" cy="356.0" r="4.5" fill="#222222"/>
+<circle cx="335.0" cy="381.4" r="4.5" fill="#d62728"/>
+<circle cx="375.0" cy="356.0" r="4.5" fill="#222222"/>
+<circle cx="217.5" cy="222.5" r="5" fill="#f3c64b" stroke="#7a5b00"/>
+<text x="217.5" y="213.5" font-size="10" text-anchor="middle" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke">5V</text>
+<circle cx="232.5" cy="222.5" r="5" fill="#f3c64b" stroke="#7a5b00"/>
+<text x="232.5" y="213.5" font-size="10" text-anchor="middle" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke">G</text>
+<circle cx="247.5" cy="222.5" r="5" fill="#f3c64b" stroke="#7a5b00"/>
+<text x="247.5" y="213.5" font-size="10" text-anchor="middle" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke">T</text>
+<circle cx="262.5" cy="222.5" r="5" fill="#f3c64b" stroke="#7a5b00"/>
+<text x="262.5" y="213.5" font-size="10" text-anchor="middle" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke">R</text>
+<circle cx="129.2" cy="257.5" r="5" fill="#f3c64b" stroke="#7a5b00"/>
+<text x="129.2" y="248.5" font-size="10" text-anchor="middle" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke">TX</text>
+<circle cx="154.6" cy="257.5" r="5" fill="#f3c64b" stroke="#7a5b00"/>
+<text x="154.6" y="248.5" font-size="10" text-anchor="middle" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke">RX</text>
+<circle cx="180.0" cy="257.5" r="5" fill="#f3c64b" stroke="#7a5b00"/>
+<text x="180.0" y="248.5" font-size="10" text-anchor="middle" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke">OUT</text>
+<circle cx="205.4" cy="257.5" r="5" fill="#f3c64b" stroke="#7a5b00"/>
+<text x="205.4" y="248.5" font-size="10" text-anchor="middle" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke">GND</text>
+<circle cx="230.8" cy="257.5" r="5" fill="#f3c64b" stroke="#7a5b00"/>
+<text x="230.8" y="248.5" font-size="10" text-anchor="middle" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke">VCC</text>
+<circle cx="464.0" cy="203.6" r="5" fill="#f3c64b" stroke="#7a5b00"/>
+<text x="473.0" y="207.6" font-size="10" text-anchor="start" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke">0</text>
+<circle cx="464.0" cy="229.0" r="5" fill="#f3c64b" stroke="#7a5b00"/>
+<text x="473.0" y="233.0" font-size="10" text-anchor="start" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke">1</text>
+<circle cx="464.0" cy="254.4" r="5" fill="#f3c64b" stroke="#7a5b00"/>
+<text x="473.0" y="258.4" font-size="10" text-anchor="start" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke">2</text>
+<circle cx="464.0" cy="279.8" r="5" fill="#f3c64b" stroke="#7a5b00"/>
+<text x="473.0" y="283.8" font-size="10" text-anchor="start" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke">3</text>
+<circle cx="464.0" cy="305.2" r="5" fill="#f3c64b" stroke="#7a5b00"/>
+<text x="473.0" y="309.2" font-size="10" text-anchor="start" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke">4</text>
+<circle cx="464.0" cy="330.6" r="5" fill="#f3c64b" stroke="#7a5b00"/>
+<text x="473.0" y="334.6" font-size="10" text-anchor="start" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke">3V3</text>
+<circle cx="464.0" cy="356.0" r="5" fill="#f3c64b" stroke="#7a5b00"/>
+<text x="473.0" y="360.0" font-size="10" text-anchor="start" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke">G</text>
+<circle cx="464.0" cy="381.4" r="5" fill="#f3c64b" stroke="#7a5b00"/>
+<text x="473.0" y="385.4" font-size="10" text-anchor="start" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke">5V</text>
+<circle cx="616.0" cy="203.6" r="5" fill="#f3c64b" stroke="#7a5b00"/>
+<text x="607.0" y="207.6" font-size="10" text-anchor="end" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke">21</text>
+<circle cx="616.0" cy="229.0" r="5" fill="#f3c64b" stroke="#7a5b00"/>
+<text x="607.0" y="233.0" font-size="10" text-anchor="end" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke">20</text>
+<circle cx="616.0" cy="254.4" r="5" fill="#f3c64b" stroke="#7a5b00"/>
+<text x="607.0" y="258.4" font-size="10" text-anchor="end" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke">10</text>
+<circle cx="616.0" cy="279.8" r="5" fill="#f3c64b" stroke="#7a5b00"/>
+<text x="607.0" y="283.8" font-size="10" text-anchor="end" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke">9</text>
+<circle cx="616.0" cy="305.2" r="5" fill="#f3c64b" stroke="#7a5b00"/>
+<text x="607.0" y="309.2" font-size="10" text-anchor="end" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke">8</text>
+<circle cx="616.0" cy="330.6" r="5" fill="#f3c64b" stroke="#7a5b00"/>
+<text x="607.0" y="334.6" font-size="10" text-anchor="end" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke">7</text>
+<circle cx="616.0" cy="356.0" r="5" fill="#f3c64b" stroke="#7a5b00"/>
+<text x="607.0" y="360.0" font-size="10" text-anchor="end" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke">6</text>
+<circle cx="616.0" cy="381.4" r="5" fill="#f3c64b" stroke="#7a5b00"/>
+<text x="607.0" y="385.4" font-size="10" text-anchor="end" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke">5</text>
+<path d="M50.0 442.0 H650.0" stroke="#555"/>
+<text x="350.0" y="458.0" font-size="13" text-anchor="middle" fill="#111">60 mm (wall 1.5 mm)</text>
+<path d="M672.0 70.0 V420.0" stroke="#555"/>
+<text x="680.0" y="245.0" font-size="13" text-anchor="start" fill="#111">35 mm</text>
+<text x="50.0" y="490.0" font-size="15" text-anchor="start" fill="#111" font-weight="bold">Depth, front to back (mm)</text>
+<rect x="50.0" y="502.0" width="20.0" height="56.0" rx="0" fill="#dddddd" fill-opacity="1" stroke="#333" stroke-width="1.5"/>
+<text x="60.0" y="526.0" font-size="13" text-anchor="middle" fill="#111" font-weight="bold">1</text>
+<text x="60.0" y="546.0" font-size="10" text-anchor="middle" fill="#111">lid</text>
+<rect x="70.0" y="502.0" width="120.0" height="56.0" rx="0" fill="#ffffff" fill-opacity="1" stroke="#333" stroke-width="1.5"/>
+<text x="130.0" y="526.0" font-size="13" text-anchor="middle" fill="#111" font-weight="bold">6</text>
+<text x="130.0" y="546.0" font-size="10" text-anchor="middle" fill="#111">air</text>
+<rect x="190.0" y="502.0" width="60.0" height="56.0" rx="0" fill="#cfe0ff" fill-opacity="1" stroke="#333" stroke-width="1.5"/>
+<text x="220.0" y="526.0" font-size="13" text-anchor="middle" fill="#111" font-weight="bold">3</text>
+<text x="220.0" y="546.0" font-size="10" text-anchor="middle" fill="#111">radar</text>
+<rect x="250.0" y="502.0" width="80.0" height="56.0" rx="0" fill="#fff3c4" fill-opacity="1" stroke="#333" stroke-width="1.5"/>
+<text x="290.0" y="526.0" font-size="13" text-anchor="middle" fill="#111" font-weight="bold">4</text>
+<text x="290.0" y="546.0" font-size="10" text-anchor="middle" fill="#111">wires</text>
+<rect x="330.0" y="502.0" width="30.0" height="56.0" rx="0" fill="#dddddd" fill-opacity="1" stroke="#333" stroke-width="1.5"/>
+<text x="345.0" y="526.0" font-size="13" text-anchor="middle" fill="#111" font-weight="bold">1.5</text>
+<text x="345.0" y="546.0" font-size="10" text-anchor="middle" fill="#111">back</text>
+<text x="370.0" y="534.0" font-size="14" text-anchor="start" fill="#111" font-weight="bold">= 15.5</text>
+<path d="M50.0 588.0 h34" stroke="#d62728" stroke-width="4"/>
+<text x="94.0" y="592.0" font-size="13" text-anchor="start" fill="#111">5V</text>
+<path d="M50.0 607.0 h34" stroke="#222222" stroke-width="4"/>
+<text x="94.0" y="611.0" font-size="13" text-anchor="start" fill="#111">GND</text>
+<path d="M50.0 626.0 h34" stroke="#2ca02c" stroke-width="4"/>
+<text x="94.0" y="630.0" font-size="13" text-anchor="start" fill="#111">LD2410C OUT -> GPIO3</text>
+<path d="M50.0 645.0 h34" stroke="#d89b00" stroke-width="4"/>
+<text x="94.0" y="649.0" font-size="13" text-anchor="start" fill="#111">LD2454 T -> GPIO20</text>
+<path d="M50.0 664.0 h34" stroke="#1f5fd6" stroke-width="4"/>
+<text x="94.0" y="668.0" font-size="13" text-anchor="start" fill="#111">LD2454 R &lt;- GPIO21</text>
+<text x="50.0" y="695.0" font-size="12.5" text-anchor="start" fill="#111">Front cover: plastic without metal or metallic paint, flat over the radars. About 1 mm thick for ABS/PLA.</text>
+<text x="50.0" y="713.0" font-size="12.5" text-anchor="start" fill="#111">Leave about 6 mm of air between the radar boards and the inside of the cover.</text>
+<text x="50.0" y="731.0" font-size="12.5" text-anchor="start" fill="#111">Mount the box upright on the wall, 1.5-2 m high, long side of the LD2454 horizontal.</text>
+<text x="50.0" y="749.0" font-size="12.5" text-anchor="start" fill="#111">Cut the USB-C opening in the bottom wall. Keep wires and metal off the top end of the Super Mini.</text>
+<text x="50.0" y="767.0" font-size="12.5" text-anchor="start" fill="#111">J1 is drawn at the bottom edge of the LD2454: check where it is and the pin names on your board.</text>
+<text x="50.0" y="785.0" font-size="12.5" text-anchor="start" fill="#111">Only 0.5 mm of play between the radar boards and the walls: measure your boards before printing.</text>
+</svg>
