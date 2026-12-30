@@ -30,7 +30,7 @@ The second radar is chosen at build time. Flash the build that matches the modul
 
 | | `ld2410` | `ld2412` |
 |---|---|---|
-| Module | HLK-LD2410B (or C), 35 x 7 mm | HLK-LD2412, 28 x 11 mm |
+| Module | HLK-LD2410B (or C), 35 x 7 mm | HLK-LD2412, 28 x 12 mm |
 | UART | 256000 baud | 115200 baud |
 | Header | 5 pins, 1.27 mm: `OUT TX RX GND VCC` | two short ends, 2.54 mm: `OUT GND 5V` and `TX RX GND 3V3` |
 | MQTT topics | `radar_node/radar/ld2410`, `.../data` | `radar_node/radar/ld2412`, `.../data` |
@@ -41,7 +41,7 @@ The web update does not tell the two builds apart: take care to upload the right
 
 ## Enclosure
 
-Layouts to scale with the wiring, for a case of 60 x 35 mm and one of 50 x 25 mm (**both drawn with the earlier pins** `T`->6, `R`->7, `OUT`->3 (no longer used), `TX`->4: use the table above when soldering). Both hold both radars, the LD2454 (35 x 16 mm) above the narrow LD2410B (35 x 7 mm):
+Layouts to scale with the wiring, for a case of 60 x 35 mm and one of 50 x 25 mm (**both drawn with the earlier pins** `T`->6, `R`->7, `OUT`->3 (no longer used), `TX`->4: use the table above when soldering). Both hold both radars, the LD2454 (35 x 17 mm, drawn as 35 x 16) above the narrow LD2410B (35 x 7 mm):
 
 - [`enclosure/case_60x35.svg`](enclosure/case_60x35.svg): the Super Mini beside the radars, the two radars 9 mm apart. About 16 mm deep. USB stays reachable for flashing.
 - [`enclosure/case_50x25.svg`](enclosure/case_50x25.svg): the Super Mini behind the radars, lying sideways so its antenna end is clear of them. About 18 mm deep, walls 1 mm, **no play in height**. USB is shut inside: flash before closing the case, then over Wi-Fi.
@@ -50,7 +50,7 @@ The Super Mini's Wi-Fi antenna is weak: keep radar boards, wires and metal away 
 
 A third case is for the LD2412:
 
-- [`enclosure/case_50x25x16.svg`](enclosure/case_50x25x16.svg): assembly drawing with wire lengths, 50 x 25 x 16 mm (width x height x depth). The Super Mini lies flat at the back, antenna to the left; C1, the LD2454 (tilted 25 degrees down) and the LD2412 (turned 25 degrees to the right) are in front of it. USB is shut inside. Drawn from the board outlines, with assumed pad places: the fit and the view of the radars through the cover are not tested.
+- [`enclosure/case_54x34x16.svg`](enclosure/case_54x34x16.svg): assembly drawing with wire lengths, 54 x 34 x 16 mm outside, 50 x 29 x 14 mm inside (width x height x depth). The Super Mini lies flat at the back, top left, antenna to the left; C1 and the LD2454 (45 degrees down, pads on the right) are in front of it, the LD2412 stands upright on the right, turned 45 degrees to the right. Cover and back wall 1 mm, not thicker: the LD2454 (35 x 17 mm) at 45 degrees takes up all 14 mm of depth by estimated part heights, without a connector; about 42 degrees leaves 0.5 mm of play. Both radars are used without connectors or pin headers, the wires go straight to the pads. Measure your module first. With its pads on the right the LD2454 swaps left and right: set *Left and right* of the sensor to *Mirrored* in Presence Map. The fit and the view of the radars through the cover are not tested.
 
 The 60 x 35 and 50 x 25 drawings still show the earlier, smaller 100 µF capacitor.
 
