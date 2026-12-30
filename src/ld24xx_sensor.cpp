@@ -3,10 +3,6 @@
 Ld24xxSensor ld24xxSensor;
 
 void Ld24xxSensor::begin() {
-    // OUT is high while someone is present. There is no pull resistor on it, so without
-    // the pulldown an unplugged or unpowered radar leaves the pin floating; this way it
-    // reads "no one".
-    pinMode(RADAR_PRESENCE_PIN, INPUT_PULLDOWN);
     Serial.printf("Second radar of this build: %s, %lu baud\n", LD24XX_NAME, (unsigned long)LD24XX_BAUD);
     // UART0 is free: the log goes over USB. Receive only.
     Serial0.setRxBufferSize(1024);
@@ -14,11 +10,6 @@ void Ld24xxSensor::begin() {
 }
 
 void Ld24xxSensor::update() {
-    bool newPresence = (digitalRead(RADAR_PRESENCE_PIN) == HIGH);
-    if (newPresence != _presence) {
-        _presence = newPresence;
-        Serial.printf(LD24XX_NAME " presence: %s\n", _presence ? "DETECTED" : "CLEAR");
-    }
     Ld24xxReading r;
     while (Serial0.available() > 0) {
         if (!_parser.feed((uint8_t)Serial0.read(), &r)) continue;
@@ -28,6 +19,14 @@ void Ld24xxSensor::update() {
         _readingMs = millis();
         _hasReading = true;
         portEXIT_CRITICAL(&_lock);
+    }
+    // Somebody is there while the radar reports a moving or still target (1, 2, 3). A radar that
+    // is unplugged or silent reads as "no one".
+    Ld24xxReading last;
+    const bool newPresence = reading(&last) && last.state >= 1 && last.state <= 3;
+    if (newPresence != _presence) {
+        _presence = newPresence;
+        Serial.printf(LD24XX_NAME " presence: %s\n", _presence ? "DETECTED" : "CLEAR");
     }
 }
 

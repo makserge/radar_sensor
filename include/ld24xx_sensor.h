@@ -14,7 +14,7 @@ public:
     void begin();
     void update();
 
-    bool isPresent() const { return _presence; }    // the OUT pin
+    bool isPresent() const { return _presence; }    // from the UART reports
     // The last UART report; false while the radar has sent none for LD24XX_DATA_TIMEOUT_MS. Any task.
     bool reading(Ld24xxReading* out);
 

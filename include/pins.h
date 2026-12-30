@@ -9,7 +9,6 @@
 #define RADAR_RX_PIN        3    // "RX" on the board <- LD2454 TX
 #define RADAR_TX_PIN        4    // "TX" on the board -> LD2454 RX
 #define RADAR_BAUD          256000
-#define RADAR_PRESENCE_PIN  6    // <- LD24xx OUT
 #define LD24XX_RX_PIN       5    // <- LD24xx TX (distance and energy; nothing is sent to the radar)
 
 #endif

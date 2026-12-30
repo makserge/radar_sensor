@@ -14,10 +14,9 @@ Schematic: [`schematics/radar_sensor.kicad_sch`](schematics/radar_sensor.kicad_s
 | `G` | LD2454 `G`, LD2410B `GND`, C1 `-` | |
 | `3` | LD2454 `T` | 256000 baud |
 | `4` | LD2454 `R` | |
-| `6` | LD2410B `OUT` | High while somebody is there |
-| `5` | LD2410B `TX` | Distance and energy, 256000 baud |
+| `5` | LD2410B `TX` | Presence, distance and energy, 256000 baud |
 
-C1 is 1000 µF / 10 V (13 x 8 mm) next to the radars. The LD2454 connector J1 has the order of the radar's own connector (`5V`, `G`, `T`, `R`), so a 1:1 cable fits. J2 is the LD2410B header as printed on the board (`OUT`, `TX`, `RX`, `GND`, `VCC`, 1.27 mm pitch); `RX` stays open: the node only listens. GPIO2, 8 and 9 are strapping pins of the ESP32-C3 and stay free.
+C1 is 1000 µF / 10 V (13 x 8 mm) next to the radars. The LD2454 connector J1 has the order of the radar's own connector (`5V`, `G`, `T`, `R`), so a 1:1 cable fits. J2 is the LD2410B header as printed on the board (`OUT`, `TX`, `RX`, `GND`, `VCC`, 1.27 mm pitch); `OUT` and `RX` stay open: the node takes presence from the reports on `TX`, and only listens. GPIO2, 8 and 9 are strapping pins of the ESP32-C3 and stay free.
 
 **Power:** there is no power connector, to save space. Solder a 5 V cable (at least 1 A) straight to the `5V` and `G` pads of the Super Mini; `TP1` and `TP2` in the schematic are these two solder points. USB is for flashing only: do not plug it in while the external 5 V is on, on many of these boards `5V` is wired directly to the USB supply.
 
@@ -36,13 +35,13 @@ The second radar is chosen at build time. Flash the build that matches the modul
 | Header | 5 pins, 1.27 mm: `OUT TX RX GND VCC` | two short ends, 2.54 mm: `OUT GND 5V` and `TX RX GND 3V3` |
 | MQTT topics | `radar_node/radar/ld2410`, `.../data` | `radar_node/radar/ld2412`, `.../data` |
 
-The GPIOs are the same for both. An LD2412 takes `5V`, `GND`, `OUT` to `6` and `TX` to `5`; leave its `3V3` pin open (it is powered by 5 V **or** 3.3 V, not both). The KiCad schematic shows the LD2410B; the wiring with an LD2412 is drawn in [`schematics/wiring_ld2412.svg`](schematics/wiring_ld2412.svg). An LD2412 does not fit a 50 x 25 mm case when both radars look straight ahead; see the tilted layout below.
+The GPIOs are the same for both. An LD2412 takes `5V`, `GND` and `TX` to `5`; its `OUT` stays open; leave its `3V3` pin open (it is powered by 5 V **or** 3.3 V, not both). The KiCad schematic shows the LD2410B; the wiring with an LD2412 is drawn in [`schematics/wiring_ld2412.svg`](schematics/wiring_ld2412.svg). An LD2412 does not fit a 50 x 25 mm case when both radars look straight ahead; see the tilted layout below.
 
 The web update does not tell the two builds apart: take care to upload the right one. The serial log names the radar at start.
 
 ## Enclosure
 
-Layouts to scale with the wiring, for a case of 60 x 35 mm and one of 50 x 25 mm (**both drawn with the earlier pins** `T`->6, `R`->7, `OUT`->3, `TX`->4: use the table above when soldering). Both hold both radars, the LD2454 (35 x 16 mm) above the narrow LD2410B (35 x 7 mm):
+Layouts to scale with the wiring, for a case of 60 x 35 mm and one of 50 x 25 mm (**both drawn with the earlier pins** `T`->6, `R`->7, `OUT`->3 (no longer used), `TX`->4: use the table above when soldering). Both hold both radars, the LD2454 (35 x 16 mm) above the narrow LD2410B (35 x 7 mm):
 
 - [`enclosure/case_60x35.svg`](enclosure/case_60x35.svg): the Super Mini beside the radars, the two radars 9 mm apart. About 16 mm deep. USB stays reachable for flashing.
 - [`enclosure/case_50x25.svg`](enclosure/case_50x25.svg): the Super Mini behind the radars, lying sideways so its antenna end is clear of them. About 18 mm deep, walls 1 mm, **no play in height**. USB is shut inside: flash before closing the case, then over Wi-Fi.

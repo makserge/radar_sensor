@@ -86,7 +86,7 @@ bool MqttManager::isConnected() {
     return WiFi.status() == WL_CONNECTED && _client.connected();
 }
 
-// Second radar: the raw OUT level, retained, on change plus a heartbeat.
+// Second radar: somebody there or not, retained, on change plus a heartbeat.
 void MqttManager::publishPresence(uint32_t nowMs) {
     int8_t present = ld24xxSensor.isPresent() ? 1 : 0;
     if (present != _ld24xxPublished || nowMs - _ld24xxPublishedMs >= LD24XX_HEARTBEAT_MS) {
