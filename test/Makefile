@@ -7,8 +7,8 @@ all: sighting_host_test ld24xx_host_test
 	./sighting_host_test
 	./ld24xx_host_test
 
-ld24xx_host_test: ld24xx_host_test.cpp ../src/ld24xx_frames.cpp ../include/ld24xx_frames.h
-	$(CXX) -std=c++11 -Wall -Wextra -pedantic $(SANITIZE) -I../include ld24xx_host_test.cpp ../src/ld24xx_frames.cpp -o $@
+ld24xx_host_test: ld24xx_host_test.cpp ../src/ld24xx_frames.cpp ../src/ld2412_config.cpp ../include/ld24xx_frames.h ../include/ld2412_config.h
+	$(CXX) -std=c++11 -Wall -Wextra -pedantic $(SANITIZE) -I../include ld24xx_host_test.cpp ../src/ld24xx_frames.cpp ../src/ld2412_config.cpp -o $@
 
 sighting_host_test: sighting_host_test.cpp ../src/ld2454_sighting.cpp ../include/ld2454_sighting.h
 	$(CXX) -std=c++11 -Wall -Wextra -pedantic $(SANITIZE) -I../include sighting_host_test.cpp ../src/ld2454_sighting.cpp -o $@

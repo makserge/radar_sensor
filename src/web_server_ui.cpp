@@ -76,6 +76,15 @@ applyTheme(); setInterval(applyTheme, 60000);
   <pre id="log" style="max-height:16rem;overflow:auto;font-size:.8rem;white-space:pre-wrap;margin:0 0 .6rem"></pre>
   <a href="/api/history" download="radar_history.csv">Radar history, last 10 minutes (CSV)</a>
 </div>
+<div class="card" id="cfg" style="display:none">
+  <div class="section-title">LD2412 settings</div>
+  <div class="status" id="cfgNow" style="margin-bottom:.6rem"></div>
+  <label>Farthest distance <select id="cfgGate"></select></label>
+  <button class="cfgBtn" onclick="cfgPost('max-gate?gate=' + document.getElementById('cfgGate').value)">Save</button>
+  <button class="cfgBtn" onclick="cfgPost('read')">Read again</button>
+  <div class="status muted" style="margin:.8rem 0 .4rem">Calibration learns the empty room: leave it first, nothing may move there. The radar reports nobody until it is done.</div>
+  <button class="cfgBtn" onclick="if (confirm('Is the room empty? The radar learns it as background.')) cfgPost('calibrate')">Calibrate empty room</button>
+</div>
 <div class="card">
   <div class="section-title">Firmware update (OTA)</div>
   <div class="status" id="fwCurrent" style="margin-bottom:.6rem">loading...</div>
@@ -172,6 +181,30 @@ function flashFirmware(){
   xhr.send(formData);
 }
 
+let cfgShown = '';
+function showConfig(c){
+  document.getElementById('cfg').style.display = c ? '' : 'none';
+  if (!c) return;
+  const known = c.result === 'ok' || c.result === 'refused';
+  let text = {none: 'Reading...', no_answer: 'The radar does not answer: is its RX on GPIO6?'}[c.result] || '';
+  if (known) text = `Now: ${(c.minGate * c.gateCm / 100).toFixed(2)} to ${(c.maxGate * c.gateCm / 100).toFixed(2)} m, "nobody" after ${c.holdSec} s`
+    + (c.calibrating ? ' | calibrating...' : '') + (c.result === 'refused' ? ' | the radar refused the last change' : '');
+  document.getElementById('cfgNow').innerText = c.busy ? 'Working...' : text;
+  document.querySelectorAll('.cfgBtn').forEach((b, i) => b.disabled = c.busy || c.calibrating || (!known && i !== 1));
+  const key = known ? c.gateCm + '/' + c.maxGate : '';
+  if (known && key !== cfgShown) {     // only on a change, or a choice being made would jump back
+    cfgShown = key;
+    const sel = document.getElementById('cfgGate');
+    sel.innerHTML = '';
+    for (let g = Math.max(1, c.minGate); g <= 13; g++) sel.add(new Option((g * c.gateCm / 100).toFixed(2) + ' m', g, false, g === c.maxGate));
+  }
+}
+async function cfgPost(what){
+  try {
+    const r = await fetch('/api/ld2412/' + what, {method: 'POST'});
+    if (!r.ok) alert(await r.text());
+  } catch (e) { alert('No connection'); }
+}
 const STATES = ['nobody', 'moving', 'still', 'moving + still'];
 async function loadRadar(){
   try {
@@ -182,6 +215,7 @@ async function loadRadar(){
     const p = s.second;
     document.getElementById('r24').innerText = s.secondName + ': ' + (p
       ? `${STATES[p.state]} | moving ${p.movingCm} cm, energy ${p.movingEnergy} | still ${p.stillCm} cm, energy ${p.stillEnergy}` : 'sends nothing');
+    showConfig(s.config);
     document.getElementById('rInfo').innerText = `Wi-Fi ${s.rssi} dBm | up ${s.uptimeSec} s`;
   } catch (e) { document.getElementById('rInfo').innerText = 'no connection'; }
   setTimeout(loadRadar, 1000);
@@ -310,6 +344,11 @@ void WebUi::begin() {
     get("/api/radar", [this]() { handleApiRadar(); });
     get("/api/history", [this]() { handleApiHistory(); });
     get("/api/log", [this]() { _server.send(200, "text/plain; charset=utf-8", nodeLog.recent()); });
+#ifdef PRESENCE_RADAR_LD2412
+    change("/api/ld2412/read", HTTP_POST, [this]() { handleApiLd2412(LD2412_REQ_READ); });
+    change("/api/ld2412/max-gate", HTTP_POST, [this]() { handleApiLd2412(LD2412_REQ_MAX_GATE); });
+    change("/api/ld2412/calibrate", HTTP_POST, [this]() { handleApiLd2412(LD2412_REQ_CALIBRATE); });
+#endif
     change("/api/reset-wifi", HTTP_POST, [this]() { handleApiResetWifi(); });
 
     // OTA firmware upload: POST /update with multipart file "firmware".
@@ -373,9 +412,40 @@ void WebUi::handleApiRadar() {
         o["movingCm"] = r.movingCm; o["movingEnergy"] = r.movingEnergy;
         o["stillCm"] = r.stillCm;   o["stillEnergy"] = r.stillEnergy;
     }
+#ifdef PRESENCE_RADAR_LD2412
+    bool busy;
+    const Ld2412Settings s = ld24xxSensor.settings(&busy);
+    static const char* const RESULTS[] = {"none", "ok", "no_answer", "refused"};
+    JsonObject c = doc["config"].to<JsonObject>();
+    c["result"] = RESULTS[s.result];
+    c["busy"] = busy;
+    c["calibrating"] = s.calibrating;
+    c["minGate"] = s.basic.minGate;
+    c["maxGate"] = s.basic.gates > 0 ? s.basic.gates - 1 : 0;
+    c["gateCm"] = s.gateCm;
+    c["holdSec"] = s.basic.holdS;
+#endif
     String out;
     serializeJson(doc, out);
     _server.send(200, "application/json", out);
+}
+
+void WebUi::handleApiLd2412(int request) {
+#ifdef PRESENCE_RADAR_LD2412
+    int gate = 0;
+    if (request == LD2412_REQ_MAX_GATE) {
+        const String a = _server.arg("gate");
+        gate = a.toInt();
+        if (a != String(gate) || gate < 1 || gate > LD2412_LAST_GATE) {
+            _server.send(400, "text/plain", "gate: 1 to 13");
+            return;
+        }
+    }
+    const bool taken = ld24xxSensor.request((Ld2412Request)request, (uint8_t)gate);
+    _server.send(taken ? 202 : 409, "text/plain", taken ? "started" : "busy, try again");
+#else
+    (void)request;
+#endif
 }
 
 void WebUi::handleApiHistory() {

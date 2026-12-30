@@ -5,22 +5,28 @@ Ld24xxSensor ld24xxSensor;
 
 void Ld24xxSensor::begin() {
     nodeLog.printf("Second radar of this build: %s, %lu baud\n", LD24XX_NAME, (unsigned long)LD24XX_BAUD);
-    // UART0 is free: the log goes over USB. Receive only.
+    // UART0 is free: the log goes over USB.
     Serial0.setRxBufferSize(1024);
-    Serial0.begin(LD24XX_BAUD, SERIAL_8N1, LD24XX_RX_PIN, -1);
+#ifdef PRESENCE_RADAR_LD2412
+    Serial0.begin(LD24XX_BAUD, SERIAL_8N1, LD24XX_RX_PIN, LD2412_TX_PIN);
+#else
+    Serial0.begin(LD24XX_BAUD, SERIAL_8N1, LD24XX_RX_PIN, -1);   // receive only
+#endif
+}
+
+void Ld24xxSensor::takeByte(uint8_t c) {
+    Ld24xxReading r;
+    if (!_parser.feed(c, &r)) return;
+    if (!_hasReading) nodeLog.println(LD24XX_NAME " UART data received");
+    portENTER_CRITICAL(&_lock);
+    _reading = r;
+    _readingMs = millis();
+    _hasReading = true;
+    portEXIT_CRITICAL(&_lock);
 }
 
 void Ld24xxSensor::update() {
-    Ld24xxReading r;
-    while (Serial0.available() > 0) {
-        if (!_parser.feed((uint8_t)Serial0.read(), &r)) continue;
-        if (!_hasReading) nodeLog.println(LD24XX_NAME " UART data received");
-        portENTER_CRITICAL(&_lock);
-        _reading = r;
-        _readingMs = millis();
-        _hasReading = true;
-        portEXIT_CRITICAL(&_lock);
-    }
+    while (Serial0.available() > 0) takeByte((uint8_t)Serial0.read());
     // Somebody is there while the radar reports a moving or still target (1, 2, 3). A radar that
     // is unplugged or silent reads as "no one".
     Ld24xxReading last;
@@ -46,6 +52,9 @@ void ld24xxSensorTask(void *pvParameters) {
     for (;;) {
         waitWhileOtaPaused();
         ld24xxSensor.update();
+#ifdef PRESENCE_RADAR_LD2412
+        ld24xxSensor.controlLoop();
+#endif
         vTaskDelay(pdMS_TO_TICKS(LD24XX_SENSOR_INTERVAL));
     }
 }

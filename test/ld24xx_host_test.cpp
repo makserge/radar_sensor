@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "ld2412_config.h"
 #include "ld24xx_frames.h"
 
 static int failures = 0;
@@ -88,6 +89,35 @@ int main() {
     CHECK(formatLd24xxReading(json, 20, max) == 0);
     formatLd24xxReading(json, sizeof(json), {1, 90, 55, 0, 0, 90});
     CHECK(strcmp(json, "{\"state\":1,\"moving_cm\":90,\"moving_energy\":55,\"still_cm\":0,\"still_energy\":0,\"distance_cm\":90}") == 0);
+
+    // LD2412 settings
+    uint8_t cmd[32];
+    const uint8_t on[] = {0x01, 0x00};
+    const uint8_t onFrame[] = {0xFD,0xFC,0xFB,0xFA, 0x04,0x00, 0xFF,0x00, 0x01,0x00, 0x04,0x03,0x02,0x01};
+    CHECK(buildLd2412Command(cmd, sizeof(cmd), LD2412_CONFIG_ON, on, 2) == sizeof(onFrame) && memcmp(cmd, onFrame, sizeof(onFrame)) == 0);
+    CHECK(buildLd2412Command(cmd, 11, LD2412_CONFIG_OFF, nullptr, 0) == 0);
+    CHECK(buildLd2412Command(cmd, 12, LD2412_CONFIG_OFF, nullptr, 0) == 12);
+    const uint8_t basicAck[] = {0xFD, 0xFD,0xFC,0xFB,0xFA, 0x09,0x00, 0x12,0x01,0x00,0x00, 0x01,0x0E,0x2C,0x01,0x00, 0x04,0x03,0x02,0x01};
+    Ld2412AckParser ap;
+    Ld2412Ack ak = {};
+    int acks = 0;
+    for (uint8_t b : l12moving) acks += ap.feed(b, &ak);      // reports are not answers
+    CHECK(acks == 0);
+    for (uint8_t b : basicAck) acks += ap.feed(b, &ak);
+    Ld2412Basic bs = {};
+    CHECK(acks == 1 && parseLd2412Basic(ak, &bs));
+    CHECK(bs.minGate == 1 && bs.gates == 14 && bs.holdS == 300 && bs.outLevel == 0);
+    uint8_t v5[5];
+    packLd2412Basic(bs, v5);
+    CHECK(memcmp(v5, basicAck + 11, 5) == 0);
+    ak.ok = false;
+    CHECK(!parseLd2412Basic(ak, &bs));
+    const uint8_t tooLong[] = {0xFD,0xFC,0xFB,0xFA, 0xFF,0x00, 0x12};
+    for (uint8_t b : tooLong) CHECK(!ap.feed(b, &ak));
+    acks = 0;
+    for (uint8_t b : basicAck) acks += ap.feed(b, &ak);
+    CHECK(acks == 1);
+    CHECK(ld2412GateCm(0) == 75 && ld2412GateCm(1) == 50 && ld2412GateCm(3) == 20 && ld2412GateCm(9) == 0);
 
     if (failures == 0) printf("LD24xx ALL PASSED\n");
     return failures ? 1 : 0;

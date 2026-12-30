@@ -41,7 +41,12 @@
 <text x="160.0" y="474.0" font-size="13" text-anchor="end" fill="#111" font-weight="bold">TX</text>
 <circle cx="170" cy="470" r="4.5" fill="#c99a00"/>
 <polyline points="170,470 320,470 320,340 360,340" fill="none" stroke="#8e44ad" stroke-width="3" />
-<text x="105.0" y="505.0" font-size="12" text-anchor="middle" fill="#555">OUT, RX, 3V3: open</text>
+<text x="160.0" y="444.0" font-size="13" text-anchor="end" fill="#111" font-weight="bold">RX</text>
+<circle cx="170" cy="440" r="4.5" fill="#c99a00"/>
+<polyline points="170,440 340,440 340,375 360,375" fill="none" stroke="#0e8f8f" stroke-width="3" />
+<text x="370.0" y="379.0" font-size="13" text-anchor="start" fill="#111" font-weight="bold">6</text>
+<circle cx="360" cy="375" r="4.5" fill="#c99a00"/>
+<text x="105.0" y="505.0" font-size="12" text-anchor="middle" fill="#555">OUT, 3V3: open</text>
 <polyline points="360,140 330,140 330,55 590,55" fill="none" stroke="#d62728" stroke-width="3" />
 <circle cx="330" cy="140" r="4.5" fill="#d62728"/>
 <text x="525.0" y="45.0" font-size="13" text-anchor="middle" fill="#111">+5 V in (1 A or more)</text>

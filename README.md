@@ -15,8 +15,9 @@ Schematic: [`schematics/radar_sensor.kicad_sch`](schematics/radar_sensor.kicad_s
 | `3` | LD2454 `T` | 256000 baud |
 | `4` | LD2454 `R` | |
 | `5` | LD2410B `TX` | Presence, distance and energy, 256000 baud |
+| `6` | LD2412 `RX` | LD2412 build only: its settings from the web page |
 
-C1 is 1000 µF / 10 V (13 x 8 mm) next to the radars. The LD2454 connector J1 has the order of the radar's own connector (`5V`, `G`, `T`, `R`), so a 1:1 cable fits. J2 is the LD2410B header as printed on the board (`OUT`, `TX`, `RX`, `GND`, `VCC`, 1.27 mm pitch); `OUT` and `RX` stay open: the node takes presence from the reports on `TX`, and only listens. GPIO2, 8 and 9 are strapping pins of the ESP32-C3 and stay free.
+C1 is 1000 µF / 10 V (13 x 8 mm) next to the radars. The LD2454 connector J1 has the order of the radar's own connector (`5V`, `G`, `T`, `R`), so a 1:1 cable fits. J2 is the LD2410B header as printed on the board (`OUT`, `TX`, `RX`, `GND`, `VCC`, 1.27 mm pitch); `OUT` and `RX` stay open: the node takes presence from the reports on `TX` and only listens to the LD2410. GPIO2, 8 and 9 are strapping pins of the ESP32-C3 and stay free.
 
 **Power:** there is no power connector, to save space. Solder a 5 V cable (at least 1 A) straight to the `5V` and `G` pads of the Super Mini; `TP1` and `TP2` in the schematic are these two solder points. USB is for flashing only: do not plug it in while the external 5 V is on, on many of these boards `5V` is wired directly to the USB supply.
 
@@ -35,7 +36,7 @@ The second radar is chosen at build time. Flash the build that matches the modul
 | Header | 5 pins, 1.27 mm: `OUT TX RX GND VCC` | two short ends, 2.54 mm: `OUT GND 5V` and `TX RX GND 3V3` |
 | MQTT topics | `radar_node/radar/ld2410`, `.../data` | `radar_node/radar/ld2412`, `.../data` |
 
-The GPIOs are the same for both. An LD2412 takes `5V`, `GND` and `TX` to `5`; its `OUT` stays open; leave its `3V3` pin open (it is powered by 5 V **or** 3.3 V, not both). The KiCad schematic shows the LD2410B; the wiring with an LD2412 is drawn in [`schematics/wiring_ld2412.svg`](schematics/wiring_ld2412.svg). An LD2412 does not fit a 50 x 25 mm case when both radars look straight ahead; see the tilted layout below.
+The GPIOs are the same for both. An LD2412 takes `5V`, `GND`, `TX` to `5` and `RX` to `6`; its `OUT` stays open; leave its `3V3` pin open (it is powered by 5 V **or** 3.3 V, not both). The KiCad schematic shows the LD2410B; the wiring with an LD2412 is drawn in [`schematics/wiring_ld2412.svg`](schematics/wiring_ld2412.svg). An LD2412 does not fit a 50 x 25 mm case when both radars look straight ahead; see the tilted layout below.
 
 The web update does not tell the two builds apart: take care to upload the right one. The serial log names the radar at start.
 
@@ -82,6 +83,13 @@ Later updates go over Wi-Fi: open `http://<node-ip>/`, choose `.pio/build/ld2410
 | `/api/history` | CSV, once a second for the last 10 minutes |
 | `/api/log` | the last 4 KB of the log, each line with the uptime in seconds |
 
+With an LD2412 the page also shows its settings and can change two things, stored in the radar itself:
+
+- **Farthest distance.** The radar also sees through walls: set it to the size of the room if it reports somebody in an empty one.
+- **Calibrate empty room.** The radar learns the background. Nobody may be in the room; until it is done the page shows that the radar sends nothing and presence is 0.
+
+Nothing is changed without a press of a button. Without the `RX` wire everything else works and the page says that the radar does not answer.
+
 ## Set up Presence Map
 
 1. In Home Assistant open the Presence Map app, **Configuration**.
@@ -104,7 +112,7 @@ Later updates go over Wi-Fi: open `http://<node-ip>/`, choose `.pio/build/ld2410
 {"state":3,"moving_cm":120,"moving_energy":64,"still_cm":150,"still_energy":80,"distance_cm":150}
 ```
 
-`state` is 0 nobody, 1 moving, 2 still, 3 both; distances are in cm, energies 0 to 100. Home Assistant creates the five sensors of the device **Radar Node** by itself (MQTT discovery). Presence Map does not use these values. The node takes no commands.
+`state` is 0 nobody, 1 moving, 2 still, 3 both; distances are in cm, energies 0 to 100. Home Assistant creates the five sensors of the device **Radar Node** by itself (MQTT discovery). Presence Map does not use these values. The node takes no commands over MQTT.
 
 Check that it works:
 
