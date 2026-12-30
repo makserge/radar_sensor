@@ -70,6 +70,11 @@ int main() {
     CHECK(r.state == 3 && r.movingCm == 120 && r.movingEnergy == 64 && r.stillCm == 150 && r.stillEnergy == 80);
     CHECK(r.distanceCm == 120);                    // the moving target
     CHECK(feedAll(p, l12, sizeof(l12), &r) == 0);  // too short for an LD2410
+    // captured from a module: the last data byte is not 0 while something moves
+    const uint8_t l12moving[] = {0xF4,0xF3,0xF2,0xF1, 0x0B,0x00, 0x02,0xAA,0x03, 0x96,0x00,0x64, 0xE2,0x00,0x11,
+                                 0x55,0xF2, 0xF8,0xF7,0xF6,0xF5};
+    CHECK(feedAll(q, l12moving, sizeof(l12moving), &r) == 1);
+    CHECK(r.state == 3 && r.movingCm == 150 && r.movingEnergy == 100 && r.stillCm == 226 && r.distanceCm == 150);
     uint8_t still[sizeof(l12)];
     memcpy(still, l12, sizeof(l12));
     still[8] = 2;

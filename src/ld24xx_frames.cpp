@@ -26,7 +26,9 @@ bool Ld24xxParser::feed(uint8_t byte, Ld24xxReading* out) {
 
     const uint8_t* d = _buf + 6;
     if (memcmp(d + len, FOOTER, 4) != 0) return false;
-    if ((d[0] != 0x01 && d[0] != 0x02) || d[1] != 0xAA || d[len - 2] != 0x55 || d[len - 1] != 0x00) return false;
+    if ((d[0] != 0x01 && d[0] != 0x02) || d[1] != 0xAA || d[len - 2] != 0x55) return false;
+    // The last byte is 0 on the LD2410. The LD2412 puts other values there (seen: 01, 02, 03, F2) while something moves.
+    if (_hasDistance && d[len - 1] != 0x00) return false;
     out->state = d[2];
     out->movingCm = le16(d + 3);
     out->movingEnergy = d[5];
