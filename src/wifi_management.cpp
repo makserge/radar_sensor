@@ -2,6 +2,7 @@
 #include <esp_wifi.h>
 #include "ota_trial.h"
 #include "web_server_ui.h"
+#include "node_log.h"
 
 // The network WiFiManager saved, copied when the backup takes over the STA config
 // (wifi_config_t doesn't terminate a 32-byte SSID or a 64-byte PSK).
@@ -20,7 +21,7 @@ static unsigned long lastReconnectMs = 0;
 static unsigned long lastSwitchMs = 0;
 
 static void showIpAddress() {
-    Serial.printf("[WiFi] IP %s\n", WiFi.localIP().toString().c_str());
+    nodeLog.printf("[WiFi] IP %s\n", WiFi.localIP().toString().c_str());
 }
 
 // esp_wifi_disconnect() first: it also aborts an attempt still in flight (e.g. the
@@ -47,7 +48,7 @@ static bool prepareBackupSwitch() {
     }
     if (strcmp(primarySsid, WIFI_BACKUP_SSID) == 0) primarySsid[0] = '\0'; // nothing to go back to
     if (esp_wifi_set_storage(WIFI_STORAGE_RAM) != ESP_OK) {
-        Serial.println("[WiFi] Can't keep the backup network out of flash - not using it");
+        nodeLog.println("[WiFi] Can't keep the backup network out of flash - not using it");
         return false;
     }
     return true;
@@ -81,7 +82,7 @@ void initWiFiManagement() {
     }
 
     if (!connected) {
-        Serial.println("WiFi Failed. Restarting...");
+        nodeLog.println("WiFi Failed. Restarting...");
         delay(3000);
         ESP.restart();
     }
@@ -125,13 +126,13 @@ static void updatePrimaryRetry(unsigned long now) {
     }
     case PRIMARY_CONNECTING:
         if (WiFi.status() == WL_CONNECTED) {
-            Serial.printf("[WiFi] Back on the primary network, IP %s\n", WiFi.localIP().toString().c_str());
+            nodeLog.printf("[WiFi] Back on the primary network, IP %s\n", WiFi.localIP().toString().c_str());
             onBackup = false;
             primaryState = PRIMARY_IDLE;
             showIpAddress();
         } else if (now - primaryStateSinceMs >= WIFI_PRIMARY_CONNECT_TIMEOUT_MS) {
             primaryRetryIntervalMs = min(primaryRetryIntervalMs * 2, WIFI_PRIMARY_RETRY_MAX_MS);
-            Serial.printf("[WiFi] Primary network didn't connect - back to the backup, next try in %lu min\n",
+            nodeLog.printf("[WiFi] Primary network didn't connect - back to the backup, next try in %lu min\n",
                           primaryRetryIntervalMs / 60000);
             connectTo(WIFI_BACKUP_SSID, WIFI_BACKUP_PASS);
             primaryState = PRIMARY_IDLE;
@@ -180,7 +181,7 @@ void updateWiFiManagement() {
 
     if (WiFi.status() == WL_CONNECTED) {
         if (linkDown) {
-            Serial.printf("[WiFi] Link restored after %lu s\n", (now - linkDownSinceMs) / 1000);
+            nodeLog.printf("[WiFi] Link restored after %lu s\n", (now - linkDownSinceMs) / 1000);
             linkDown = false;
         }
         return;
@@ -188,7 +189,7 @@ void updateWiFiManagement() {
     if (!linkDown) {
         linkDown = true;
         linkDownSinceMs = lastReconnectMs = lastSwitchMs = now;
-        Serial.printf("[WiFi] Link lost (status %d)\n", (int)WiFi.status());
+        nodeLog.printf("[WiFi] Link lost (status %d)\n", (int)WiFi.status());
         return;
     }
     if (strlen(WIFI_BACKUP_SSID) > 0 && now - lastSwitchMs >= WIFI_SWITCH_NETWORK_AFTER_MS) {
@@ -197,7 +198,7 @@ void updateWiFiManagement() {
     }
     if (now - lastReconnectMs >= WIFI_RECONNECT_INTERVAL_MS) {
         lastReconnectMs = now;
-        Serial.printf("[WiFi] No connection for %lu s (status %d) - reconnecting\n",
+        nodeLog.printf("[WiFi] No connection for %lu s (status %d) - reconnecting\n",
                       (now - linkDownSinceMs) / 1000, (int)WiFi.status());
         esp_wifi_disconnect(); // see connectTo()
         if (esp_wifi_connect() != ESP_OK) WiFi.begin(); // STA not started: let the core bring it up

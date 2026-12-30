@@ -72,6 +72,16 @@ On the first start the node opens the Wi-Fi network **Radar Node**: connect to i
 
 Later updates go over Wi-Fi: open `http://<node-ip>/`, choose `.pio/build/ld2410/firmware.bin` (or `.pio/build/ld2412/firmware.bin`) and press **Flash**. A file that is not a radar node image is refused, and an update that does not come up is rolled back.
 
+## Web page
+
+`http://<node-ip>/` shows what both radars report now, the log, the firmware update and the Wi-Fi reset. No login: anybody in your network can open it.
+
+| Address | Content |
+|---|---|
+| `/api/radar` | JSON, both radars now |
+| `/api/history` | CSV, once a second for the last 10 minutes |
+| `/api/log` | the last 4 KB of the log, each line with the uptime in seconds |
+
 ## Set up Presence Map
 
 1. In Home Assistant open the Presence Map app, **Configuration**.

@@ -1,5 +1,6 @@
 #include "ld2454_sensor.h"
 #include "ld2454_frames.h"
+#include "node_log.h"
 
 Ld2454Sensor ld2454Sensor;
 
@@ -53,14 +54,14 @@ void Ld2454Sensor::update() {
 
 
     if (nowMs - _lastDataMs >= LD2454_DATA_TIMEOUT_MS) {
-        Serial.println("[LD2454] watchdog: no data for too long, re-initializing UART link");
+        nodeLog.println("[LD2454] watchdog: no data for too long, re-initializing UART link");
         clearTargets(); // stale targets would otherwise hold presence on indefinitely
         Serial1.end();
         delay(10);
         beginRadarLink();
         enableMultiTargetTracking(); // a power-cycled radar comes back in single-target mode
     } else if (_modeReapplyPending) {
-        Serial.println("[LD2454] radar (re)started - re-applying multi-target mode");
+        nodeLog.println("[LD2454] radar (re)started - re-applying multi-target mode");
         enableMultiTargetTracking();
     } else if (!_multiTargetEnabled && nowMs - _lastConfigAttemptMs >= _retryDelayMs) {
         enableMultiTargetTracking();
@@ -90,13 +91,13 @@ void Ld2454Sensor::enableMultiTargetTracking() {
     _multiTargetEnabled = configured && closed;
     if (_multiTargetEnabled) {
         _retryDelayMs = 0;
-        Serial.println("[LD2454] multi-target tracking enabled");
+        nodeLog.println("[LD2454] multi-target tracking enabled");
     } else {
         // Back off 2 s, 4 s, 8 s ... up to LD2454_CONFIG_RETRY_MS: quick recovery after a radar
         // reboot, no hammering when the radar never answers (e.g. TX not wired).
         _retryDelayMs = _retryDelayMs == 0 ? LD2454_CONFIG_RETRY_MIN_MS
                                            : min(_retryDelayMs * 2, (uint32_t)LD2454_CONFIG_RETRY_MS);
-        Serial.printf("[LD2454] multi-target tracking not confirmed, retrying in %lu s\n",
+        nodeLog.printf("[LD2454] multi-target tracking not confirmed, retrying in %lu s\n",
                       (unsigned long)(_retryDelayMs / 1000));
     }
 
@@ -314,7 +315,7 @@ void ld2454SensorTask(void *pvParameters) {
         if (resumed) ld2454FrameRing.beginMute();
         ld2454Sensor.update();
         if (resumed) {
-            Serial.printf("[LD2454] resumed after OTA pause, %lu stale frames kept out of the stream\n",
+            nodeLog.printf("[LD2454] resumed after OTA pause, %lu stale frames kept out of the stream\n",
                           (unsigned long)ld2454FrameRing.endMute());
         }
         vTaskDelay(pdMS_TO_TICKS(LD2454_SENSOR_INTERVAL));

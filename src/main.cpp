@@ -4,6 +4,7 @@
 #include "ld2454_sensor.h"
 #include "mqtt_manager.h"
 #include "ota_trial.h"
+#include "radar_history.h"
 #include "web_server_ui.h"
 
 void setup() {
@@ -18,5 +19,6 @@ void setup() {
 void loop() {
     webUi.loop(); // web UI + OTA; a successful upload reboots from inside this call
     updateWiFiManagement();
+    radarHistory.loop();
     vTaskDelay(pdMS_TO_TICKS(5));
 }

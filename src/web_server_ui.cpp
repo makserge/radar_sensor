@@ -5,9 +5,13 @@
 #include <WiFiManager.h>
 #include <esp_wifi.h>
 #include "constants.h"
+#include "ld2454_sensor.h"
+#include "ld24xx_sensor.h"
+#include "radar_history.h"
 #include "ota_image.h"
 #include "ota_trial.h"
 #include "task_registry.h"
+#include "node_log.h"
 
 WebUi webUi;
 
@@ -61,6 +65,17 @@ applyTheme(); setInterval(applyTheme, 60000);
 </script>
 </head><body>
 <h1>Radar Node</h1>
+<div class="card">
+  <div class="section-title">Radars now</div>
+  <div id="r54">LD2454: loading...</div>
+  <div id="r24">Second radar: loading...</div>
+  <div class="status muted" id="rInfo" style="margin-top:.6rem"></div>
+</div>
+<div class="card">
+  <div class="section-title">Log</div>
+  <pre id="log" style="max-height:16rem;overflow:auto;font-size:.8rem;white-space:pre-wrap;margin:0 0 .6rem"></pre>
+  <a href="/api/history" download="radar_history.csv">Radar history, last 10 minutes (CSV)</a>
+</div>
 <div class="card">
   <div class="section-title">Firmware update (OTA)</div>
   <div class="status" id="fwCurrent" style="margin-bottom:.6rem">loading...</div>
@@ -157,6 +172,30 @@ function flashFirmware(){
   xhr.send(formData);
 }
 
+const STATES = ['nobody', 'moving', 'still', 'moving + still'];
+async function loadRadar(){
+  try {
+    const s = await (await fetch('/api/radar')).json();
+    document.getElementById('r54').innerText = 'LD2454: ' + (s.targets.length
+      ? s.targets.map(t => `x ${(t.x / 1000).toFixed(2)} m, y ${(t.y / 1000).toFixed(2)} m, ${t.v} cm/s`).join(' | ') : 'nobody')
+      + (s.linked ? '' : ' (no answer from the radar)');
+    const p = s.second;
+    document.getElementById('r24').innerText = s.secondName + ': ' + (p
+      ? `${STATES[p.state]} | moving ${p.movingCm} cm, energy ${p.movingEnergy} | still ${p.stillCm} cm, energy ${p.stillEnergy}` : 'sends nothing');
+    document.getElementById('rInfo').innerText = `Wi-Fi ${s.rssi} dBm | up ${s.uptimeSec} s`;
+  } catch (e) { document.getElementById('rInfo').innerText = 'no connection'; }
+  setTimeout(loadRadar, 1000);
+}
+async function loadLog(){
+  try {
+    const el = document.getElementById('log');
+    const end = el.scrollTop + el.clientHeight >= el.scrollHeight - 5;
+    el.innerText = await (await fetch('/api/log')).text();
+    if (end) el.scrollTop = el.scrollHeight;
+  } catch (e) { /* offline - keep the last text */ }
+  setTimeout(loadLog, 5000);
+}
+loadRadar(); loadLog();
 loadStatus(); setInterval(loadStatus, 10000);
 </script></body></html>
 )HTML";
@@ -226,7 +265,7 @@ bool WebUi::requestAllowed(bool mutating, bool respond) {
         }
     }
     if (!ok) {
-        Serial.printf("[Web] Refused %s request (Host '%s', Origin '%s')\n",
+        nodeLog.printf("[Web] Refused %s request (Host '%s', Origin '%s')\n",
                       mutating ? "state-changing" : "read", host.c_str(), _server.header("Origin").c_str());
         if (respond) {
             _server.send(403, "text/plain", isLocalHostName(host)
@@ -268,6 +307,9 @@ void WebUi::begin() {
 
     get("/", [this]() { handleRoot(); });
     get("/api/ota/status", [this]() { handleApiOtaStatus(); });
+    get("/api/radar", [this]() { handleApiRadar(); });
+    get("/api/history", [this]() { handleApiHistory(); });
+    get("/api/log", [this]() { _server.send(200, "text/plain; charset=utf-8", nodeLog.recent()); });
     change("/api/reset-wifi", HTTP_POST, [this]() { handleApiResetWifi(); });
 
     // OTA firmware upload: POST /update with multipart file "firmware".
@@ -282,7 +324,7 @@ void WebUi::begin() {
 
     _server.begin();
     otaTrialWebStarted();
-    Serial.printf("[Web] UI and OTA ready at http://%s/\n", WiFi.localIP().toString().c_str());
+    nodeLog.printf("[Web] UI and OTA ready at http://%s/\n", WiFi.localIP().toString().c_str());
 }
 
 void WebUi::loop() {
@@ -311,9 +353,50 @@ void WebUi::handleApiOtaStatus() {
     _server.send(200, "application/json", out);
 }
 
+void WebUi::handleApiRadar() {
+    JsonDocument doc;
+    doc["uptimeSec"] = millis() / 1000;
+    doc["rssi"] = WiFi.RSSI();
+    doc["linked"] = ld2454Sensor.isMultiTargetEnabled();
+    JsonArray targets = doc["targets"].to<JsonArray>();
+    for (uint8_t i = 0; i < ld2454Sensor.getTargetCount(); i++) {
+        const Ld2454TargetData t = ld2454Sensor.getTarget(i);
+        if (!t.valid) continue;
+        JsonObject o = targets.add<JsonObject>();
+        o["x"] = t.x; o["y"] = t.y; o["v"] = t.speed;
+    }
+    doc["secondName"] = LD24XX_NAME;
+    Ld24xxReading r;
+    if (ld24xxSensor.reading(&r)) {
+        JsonObject o = doc["second"].to<JsonObject>();
+        o["state"] = r.state;
+        o["movingCm"] = r.movingCm; o["movingEnergy"] = r.movingEnergy;
+        o["stillCm"] = r.stillCm;   o["stillEnergy"] = r.stillEnergy;
+    }
+    String out;
+    serializeJson(doc, out);
+    _server.send(200, "application/json", out);
+}
+
+void WebUi::handleApiHistory() {
+    _server.setContentLength(CONTENT_LENGTH_UNKNOWN);
+    _server.send(200, "text/csv", "uptime_s,targets,x_mm,y_mm,second_state,moving_cm,moving_energy,still_cm,still_energy\n");
+    String part;
+    part.reserve(1100);
+    for (size_t i = 0; i < radarHistory.count(); i++) {
+        const RadarSample& s = radarHistory.at(i);
+        char line[80];
+        snprintf(line, sizeof(line), "%lu,%u,%d,%d,%d,%u,%u,%u,%u\n", (unsigned long)s.s, s.targets, s.x, s.y,
+                 s.state == 255 ? -1 : s.state, s.movingCm, s.movingEnergy, s.stillCm, s.stillEnergy);
+        part += line;
+        if (part.length() > 1000) { _server.sendContent(part); part = ""; }
+    }
+    if (part.length()) _server.sendContent(part);
+    _server.sendContent("");
+}
 
 void WebUi::handleApiResetWifi() {
-    Serial.println("[WiFi] Reset requested via web UI - erasing credentials and rebooting");
+    nodeLog.println("[WiFi] Reset requested via web UI - erasing credentials and rebooting");
     _server.send(200, "text/plain", "WiFi credentials cleared - rebooting into setup mode");
     delay(300); // let the reply leave before the reboot drops the connection
     // After a fallback to the backup network the driver's config is RAM-only
@@ -364,7 +447,7 @@ void WebUi::handleOtaUpload() {
             otaLastSuccess = false;
             return;
         }
-        Serial.printf("[OTA] Start: %s - pausing background tasks\n", upload.filename.c_str());
+        nodeLog.printf("[OTA] Start: %s - pausing background tasks\n", upload.filename.c_str());
         otaActive = true;
         otaWrittenBytes = 0;
         otaLastError = "";
@@ -395,7 +478,7 @@ void WebUi::handleOtaUpload() {
             }
             if (otaLastError.length() == 0 && Update.end(true)) {
                 otaLastSuccess = true;
-                Serial.printf("[OTA] Success, %u bytes in %lu ms\n", (unsigned)upload.totalSize, millis() - otaStartMs);
+                nodeLog.printf("[OTA] Success, %u bytes in %lu ms\n", (unsigned)upload.totalSize, millis() - otaStartMs);
                 return; // stay in OTA mode; handleOtaDone() reboots into the new image
             }
             if (otaLastError.length()) {
@@ -405,14 +488,14 @@ void WebUi::handleOtaUpload() {
                 Update.printError(Serial);
             }
         }
-        Serial.printf("[OTA] Failed: %s - resuming normal operation\n", otaLastError.c_str());
+        nodeLog.printf("[OTA] Failed: %s - resuming normal operation\n", otaLastError.c_str());
         leaveOtaMode();
     } else if (upload.status == UPLOAD_FILE_ABORTED) {
         // The browser went away or stalled mid-upload; the boot partition is untouched.
         otaActive = false;
         otaLastError = "Upload aborted";
         Update.end(false);
-        Serial.println("[OTA] Upload aborted - resuming normal operation");
+        nodeLog.println("[OTA] Upload aborted - resuming normal operation");
         leaveOtaMode();
     }
 }

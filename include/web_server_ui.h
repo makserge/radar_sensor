@@ -15,6 +15,8 @@ private:
 
     void handleRoot();
     void handleApiOtaStatus();         // GET /api/ota/status
+    void handleApiRadar();             // GET /api/radar: what both radars report now
+    void handleApiHistory();           // GET /api/history: CSV, once a second, last 10 minutes
     void handleApiResetWifi();         // POST /api/reset-wifi
     void handleOtaUpload();            // POST /update (multipart firmware upload)
     void handleOtaDone();              // POST /update completion: reply, reboot on success

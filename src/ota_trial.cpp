@@ -5,6 +5,7 @@
 #include <esp_ota_ops.h>
 #include <esp_system.h>
 #include "ota_trial_policy.h"
+#include "node_log.h"
 
 // Overrides the core's weak default (false), with which initArduino() keeps a new image before setup() even runs.
 extern "C" bool verifyRollbackLater() { return true; }
@@ -20,7 +21,7 @@ static void keepImage(const char* why) {
     // marks the boot image, and that one has to have its own trial.
     if (esp_ota_get_boot_partition() != esp_ota_get_running_partition()) return;
     const esp_err_t err = esp_ota_mark_app_valid_cancel_rollback();
-    Serial.printf("[OTA] New firmware kept (%s)%s\n", why, err == ESP_OK ? "" : " - MARKING IT FAILED");
+    nodeLog.printf("[OTA] New firmware kept (%s)%s\n", why, err == ESP_OK ? "" : " - MARKING IT FAILED");
 }
 
 // ESP.restart() is deliberate (setup portal timed out, Wi-Fi reset): not a fault of the image. A panic or a watchdog
@@ -48,10 +49,10 @@ static void otaTrialTask(void*) {
         if (verdict == OTA_TRIAL_KEEP) {
             keepImage(f.webStarted ? "web UI running" : "no Wi-Fi to try it on");
         } else if (verdict == OTA_TRIAL_ROLL_BACK && onTrial.exchange(false)) {   // first: it restarts the node
-            Serial.println("[OTA] New firmware has no working web UI - going back to the previous one");
+            nodeLog.println("[OTA] New firmware has no working web UI - going back to the previous one");
             Serial.flush();
             esp_ota_mark_app_invalid_rollback_and_reboot();   // returns only if there is nothing to go back to
-            Serial.println("[OTA] No previous firmware to go back to");
+            nodeLog.println("[OTA] No previous firmware to go back to");
         }
     }
     vTaskDelete(NULL);
@@ -61,10 +62,10 @@ void otaTrialBegin() {
     esp_ota_img_states_t state;
     if (esp_ota_get_state_partition(esp_ota_get_running_partition(), &state) != ESP_OK) return;
     if (state == ESP_OTA_IMG_NEW) {   // the bootloader moves NEW to PENDING_VERIFY, if it knows rollback
-        Serial.println("[OTA] This bootloader has no rollback: flash once over USB to get it");
+        nodeLog.println("[OTA] This bootloader has no rollback: flash once over USB to get it");
     }
     if (state != ESP_OTA_IMG_PENDING_VERIFY) return;
-    Serial.println("[OTA] New firmware on trial");
+    nodeLog.println("[OTA] New firmware on trial");
     onTrial = true;
     // Above loop() and the other tasks, so that a busy one cannot keep it from deciding.
     if (esp_register_shutdown_handler(keepOnRestart) != ESP_OK ||

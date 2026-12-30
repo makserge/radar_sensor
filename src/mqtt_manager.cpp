@@ -2,6 +2,7 @@
 
 #include <esp_random.h>
 #include <esp_timer.h>
+#include "node_log.h"
 
 static MqttManager mqttManager;
 
@@ -38,7 +39,7 @@ void MqttManager::begin() {
     _client.setSocketTimeout(MQTT_SOCKET_TIMEOUT_S);
     // setup() has started WiFi before this task exists, so esp_random() draws on RF noise here.
     snprintf(_bootId, sizeof(_bootId), "%08lx", (unsigned long)esp_random());
-    Serial.printf("[MQTT] frames boot id %s\n", _bootId);
+    nodeLog.printf("[MQTT] frames boot id %s\n", _bootId);
 }
 
 void MqttManager::update() {
@@ -47,7 +48,7 @@ void MqttManager::update() {
         // checks the keepalive only in loop()), and every publish into it can block MqttTask for ~10 s.
         // Closed now, the session is re-established after the link returns and publishes "online".
         if (_client.connected()) {
-            Serial.println("[MQTT] Wi-Fi lost, closing the MQTT connection");
+            nodeLog.println("[MQTT] Wi-Fi lost, closing the MQTT connection");
             _espClient.stop();
         }
         return;
@@ -62,11 +63,11 @@ void MqttManager::update() {
         }
         _lastConnectAttemptMs = nowMs;
 
-        Serial.print("Attempting MQTT connection...");
+        nodeLog.print("Attempting MQTT connection...");
         
         if (_client.connect(MQTT_CLIENT_ID, MQTT_USER, MQTT_PASS, 
                             MQTT_STATUS_TOPIC, 1, true, "offline")) {
-            Serial.println("MQTT connected");
+            nodeLog.println("MQTT connected");
             // Not 0: a broker that drops the session right away (e.g. a duplicate
             // client ID) still gets a gap between reconnects.
             _reconnectDelayMs = MQTT_RECONNECT_MIN_MS;
@@ -75,7 +76,7 @@ void MqttManager::update() {
             publishDiscovery();
         } else {
             _reconnectDelayMs = constrain(_reconnectDelayMs * 2, MQTT_RECONNECT_MIN_MS, MQTT_RECONNECT_MAX_MS);
-            Serial.printf("MQTT failed, rc=%d, retrying in %lu s\n",
+            nodeLog.printf("MQTT failed, rc=%d, retrying in %lu s\n",
                           _client.state(), (unsigned long)(_reconnectDelayMs / 1000));
         }
     }
@@ -154,7 +155,7 @@ void MqttManager::serviceFrameStream() {
     if (total != _framesLoggedTotal && nowMs - _framesLogMs >= FRAMES_LOG_INTERVAL_MS) {
         _framesLoggedTotal = total;
         _framesLogMs = nowMs;
-        Serial.printf("[FRAMES] dropped since boot: %lu ring overflow, %lu MQTT down, %lu publish failed\n",
+        nodeLog.printf("[FRAMES] dropped since boot: %lu ring overflow, %lu MQTT down, %lu publish failed\n",
                       (unsigned long)overflow, (unsigned long)_framesDroppedOffline,
                       (unsigned long)_framesDroppedPublish);
     }

@@ -1,9 +1,10 @@
 #include "ld24xx_sensor.h"
+#include "node_log.h"
 
 Ld24xxSensor ld24xxSensor;
 
 void Ld24xxSensor::begin() {
-    Serial.printf("Second radar of this build: %s, %lu baud\n", LD24XX_NAME, (unsigned long)LD24XX_BAUD);
+    nodeLog.printf("Second radar of this build: %s, %lu baud\n", LD24XX_NAME, (unsigned long)LD24XX_BAUD);
     // UART0 is free: the log goes over USB. Receive only.
     Serial0.setRxBufferSize(1024);
     Serial0.begin(LD24XX_BAUD, SERIAL_8N1, LD24XX_RX_PIN, -1);
@@ -13,7 +14,7 @@ void Ld24xxSensor::update() {
     Ld24xxReading r;
     while (Serial0.available() > 0) {
         if (!_parser.feed((uint8_t)Serial0.read(), &r)) continue;
-        if (!_hasReading) Serial.println(LD24XX_NAME " UART data received");
+        if (!_hasReading) nodeLog.println(LD24XX_NAME " UART data received");
         portENTER_CRITICAL(&_lock);
         _reading = r;
         _readingMs = millis();
@@ -26,7 +27,7 @@ void Ld24xxSensor::update() {
     const bool newPresence = reading(&last) && last.state >= 1 && last.state <= 3;
     if (newPresence != _presence) {
         _presence = newPresence;
-        Serial.printf(LD24XX_NAME " presence: %s\n", _presence ? "DETECTED" : "CLEAR");
+        nodeLog.printf(LD24XX_NAME " presence: %s\n", _presence ? "DETECTED" : "CLEAR");
     }
 }
 
